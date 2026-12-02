@@ -1,0 +1,21 @@
+@use '@angular/material' as mat;
+
+:host { display: block; }
+
+.employee-toolbar { border-bottom: 1px solid var(--rule); }
+.account { font: var(--mat-sys-body-small); color: var(--mat-sys-on-surface-variant); }
+
+.sign-out {
+  @include mat.button-overrides((
+    outlined-container-height: 28px,
+    outlined-horizontal-padding: 8px,
+    outlined-icon-spacing: 4px,
+    outlined-icon-offset: 0px,
+  ));
+}
+
+.icon-action {
+  width: 36px;
+  height: 36px;
+  min-width: 0;
+}

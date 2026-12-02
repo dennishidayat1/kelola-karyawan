@@ -1,0 +1,88 @@
+<app-employee-header class="sticky-top" />
+
+<main class="container-fluid employee-container px-3 px-lg-4 py-3 py-lg-4">
+  <div class="employee-panel mx-auto">
+    <h1 class="karyawan-title mt-0 mb-3">Employee Detail</h1>
+
+    <mat-card appearance="outlined">
+      @if (employee(); as record) {
+        <section class="record-section px-3 px-md-4 py-3" aria-labelledby="employee-name">
+          <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+            <h2 class="karyawan-section-title m-0" id="employee-name">
+              {{ record.firstName }} {{ record.lastName }}
+            </h2>
+            <span class="employee-status" [class.status-active]="record.status === 'Active'">
+              {{ record.status }}
+            </span>
+          </div>
+          <dl class="row gx-3 gy-3 mb-0">
+            <div class="col-12 col-md-6">
+              <dt class="karyawan-field-label">Username</dt>
+              <dd class="karyawan-mono m-0">{{ record.username }}</dd>
+            </div>
+            <div class="col-12 col-md-6">
+              <dt class="karyawan-field-label">Email</dt>
+              <dd class="m-0">
+                <a class="text-reset text-decoration-none" [href]="'mailto:' + record.email">
+                  {{ record.email }}
+                </a>
+              </dd>
+            </div>
+            <div class="col-12 col-md-6">
+              <dt class="karyawan-field-label">First name</dt>
+              <dd class="m-0">{{ record.firstName }}</dd>
+            </div>
+            <div class="col-12 col-md-6">
+              <dt class="karyawan-field-label">Last name</dt>
+              <dd class="m-0">{{ record.lastName }}</dd>
+            </div>
+            <div class="col-12 col-md-6">
+              <dt class="karyawan-field-label">Birth date</dt>
+              <dd class="m-0">
+                <time [attr.datetime]="record.birthDate | date:'yyyy-MM-dd'">
+                  {{ record.birthDate | date:'dd MMM yyyy' }}
+                </time>
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="record-section px-3 px-md-4 py-3" aria-labelledby="record-employment">
+          <h2 class="karyawan-section-title m-0 mb-3" id="record-employment">Employment</h2>
+          <dl class="row gx-3 gy-3 mb-0">
+            <div class="col-12 col-md-6">
+              <dt class="karyawan-field-label">Basic salary</dt>
+              <dd class="karyawan-mono m-0">{{ formatSalary(record.basicSalary) }}</dd>
+            </div>
+            <div class="col-12 col-md-6">
+              <dt class="karyawan-field-label">Group</dt>
+              <dd class="m-0">{{ record.group }}</dd>
+            </div>
+            <div class="col-12 col-md-6">
+              <dt class="karyawan-field-label">Description</dt>
+              <dd class="m-0">
+                @if (record.description; as description) {
+                  <time [attr.datetime]="description | date:'yyyy-MM-dd'">
+                    {{ description | date:'dd MMM yyyy' }}
+                  </time>
+                } @else {
+                  —
+                }
+              </dd>
+            </div>
+          </dl>
+        </section>
+      } @else {
+        <section class="record-section px-3 px-md-4 py-3">
+          <h2 class="karyawan-section-title mt-0 mb-1">Employee not found</h2>
+          <p class="m-0">Return to the list to select another employee.</p>
+        </section>
+      }
+
+      <footer class="record-section d-flex justify-content-end px-3 px-md-4 py-2">
+        <a matButton="filled" class="karyawan-primary" routerLink="/employees"
+           queryParamsHandling="preserve">{{ employee() ? 'OK' : 'Back to employees' }}</a>
+      </footer>
+    </mat-card>
+  </div>
+</main>

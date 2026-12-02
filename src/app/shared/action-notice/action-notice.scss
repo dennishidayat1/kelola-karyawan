@@ -1,0 +1,31 @@
+@use '@angular/material' as mat;
+
+mat-card.notice {
+  min-height: 46px;
+  color: #3f2e00;
+
+  @include mat.card-overrides((
+    outlined-container-shape: 8px,
+    outlined-container-color: #ffefd3,
+    outlined-outline-color: #f7be1d,
+  ));
+}
+
+mat-card.notice-delete {
+  color: var(--mat-sys-on-error-container);
+
+  @include mat.card-overrides((
+    outlined-container-color: var(--mat-sys-error-container),
+    outlined-outline-color: #ff897d,
+  ));
+}
+
+mat-icon { flex: none; }
+
+button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+
+  @include mat.icon-button-overrides((state-layer-size: 28px, icon-size: 16px));
+}

@@ -1,0 +1,55 @@
+﻿<main class="login-page d-flex align-items-center justify-content-center p-3 p-md-4">
+  <mat-card appearance="outlined" class="login-card w-100 overflow-hidden">
+    <mat-card-content class="p-4 d-flex flex-column gap-3 gap-md-4">
+      <div class="d-flex align-items-center gap-2">
+        <span class="brand-tile" aria-hidden="true">K</span>
+        <div class="d-flex flex-column">
+          <span class="karyawan-brand">Karyawan</span>
+          <span class="login-brand-caption">Employee directory</span>
+        </div>
+      </div>
+
+      <section class="login-panel d-flex flex-column gap-3 pt-3 pt-md-4" aria-labelledby="sign-in-title">
+        <h1 class="karyawan-title m-0" id="sign-in-title">Sign in</h1>
+        @if (invalidLogin()) {
+          <p class="login-error rounded-2 d-flex align-items-start gap-2 m-0 px-3 py-2" role="alert">
+            <mat-icon class="flex-shrink-0" fontSet="material-symbols-outlined" aria-hidden="true">error</mat-icon>
+            <span>Invalid username or password. Please verify your credentials.</span>
+          </p>
+        }
+
+        <form class="d-flex flex-column gap-3" [formRoot]="loginForm" (input)="invalidLogin.set(false)">
+          <div>
+            <label class="karyawan-field-label" for="login-username">Username</label>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+              <input matInput id="login-username" type="text" [formField]="loginForm.username"
+                     placeholder="Enter your username" autocomplete="username" />
+              <mat-error>{{ loginForm.username().errors()[0]?.message }}</mat-error>
+            </mat-form-field>
+          </div>
+
+          <div>
+            <label class="karyawan-field-label" for="login-password">Password</label>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+              <input matInput id="login-password" [type]="passwordVisible() ? 'text' : 'password'"
+                     [formField]="loginForm.password" placeholder="Enter your password"
+                     autocomplete="current-password" />
+              <button mat-icon-button matSuffix class="password-toggle" type="button"
+                      [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+                      [attr.aria-pressed]="passwordVisible()"
+                      (click)="passwordVisible.set(!passwordVisible())">
+                <mat-icon fontSet="material-symbols-outlined">
+                  {{ passwordVisible() ? 'visibility_off' : 'visibility' }}
+                </mat-icon>
+              </button>
+              <mat-error>{{ loginForm.password().errors()[0]?.message }}</mat-error>
+            </mat-form-field>
+          </div>
+
+          <button matButton="filled" class="karyawan-primary mt-1" type="submit"
+                  [disabled]="loginForm().submitting()">Sign in</button>
+        </form>
+      </section>
+    </mat-card-content>
+  </mat-card>
+</main>

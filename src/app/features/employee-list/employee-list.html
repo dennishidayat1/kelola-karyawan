@@ -1,0 +1,233 @@
+<app-employee-header class="sticky-top" />
+
+
+<main class="container-fluid employee-container px-3 px-lg-4 py-3 py-lg-4">
+  <div class="d-flex align-items-center justify-content-between gap-2 mb-3 mb-lg-4">
+    <h1 class="karyawan-title m-0">Employee List</h1>
+    <a matButton="filled" class="add-employee karyawan-primary flex-shrink-0" routerLink="/employee/new">
+      <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+      Add Employee
+    </a>
+  </div>
+
+  <app-action-notice [notice]="notice()" (dismiss)="notice.set(null)" />
+
+  <section class="row gx-2 row-gap-2 align-items-end mb-3" aria-label="Search and filter employees">
+    <div class="col-12 col-lg filter-flexible">
+      <label for="name" class="karyawan-field-label">First name</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+        <mat-icon matPrefix class="mx-1" fontSet="material-symbols-outlined">search</mat-icon>
+        <input matInput id="name" type="search" placeholder="Search first name…" [formField]="filterForm.name" />
+      </mat-form-field>
+    </div>
+    <div class="col-6 col-lg-2">
+      <label for="group" class="karyawan-field-label">Group</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+        <select matNativeControl id="group" [formField]="filterForm.group">
+          <option value="">All groups</option>
+          @for (option of groups(); track option) {
+            <option [value]="option">{{ option }}</option>
+          }
+        </select>
+      </mat-form-field>
+    </div>
+    <div class="col-6 col-lg-2">
+      <label for="status" class="karyawan-field-label">Status</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+        <select matNativeControl id="status" [formField]="filterForm.status">
+          <option value="">All statuses</option>
+          @for (option of statuses(); track option) {
+            <option [value]="option">{{ option }}</option>
+          }
+        </select>
+      </mat-form-field>
+    </div>
+    <div class="col-6 col-lg-2">
+      <label for="minSalary" class="karyawan-field-label">Min salary (Rp)</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+        <input matInput id="minSalary" class="karyawan-mono" type="text" inputmode="decimal"
+               [attr.aria-describedby]="salaryFilterError() ? 'salary-filter-error' : null"
+               [placeholder]="compact() ? 'Min Rp' : 'e.g. 10000000'"
+               [formField]="filterForm.minSalary" />
+      </mat-form-field>
+    </div>
+    <div class="col-6 col-lg-2">
+      <label for="maxSalary" class="karyawan-field-label">Max salary (Rp)</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+        <input matInput id="maxSalary" class="karyawan-mono" type="text" inputmode="decimal"
+               [attr.aria-describedby]="salaryFilterError() ? 'salary-filter-error' : null"
+               [placeholder]="compact() ? 'Max Rp' : 'e.g. 25000000'"
+               [formField]="filterForm.maxSalary" />
+      </mat-form-field>
+    </div>
+    @if (compact()) {
+      <div class="col filter-flexible">
+        <label for="employee-sort" class="karyawan-field-label">Sort by</label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+          <select matNativeControl id="employee-sort" #sortControl [value]="selectedSort()"
+                  (change)="sortFromSelect(sortControl.value)">
+            @if (extraSortLabel(); as label) {
+              <option [value]="selectedSort()" selected>{{ label }}</option>
+            }
+            @for (option of sortOptions; track sortKey(option)) {
+              <option [value]="sortKey(option)" [selected]="selectedSort() === sortKey(option)">{{ option.label }}</option>
+            }
+          </select>
+        </mat-form-field>
+      </div>
+    }
+    <div class="col-auto">
+      <button matButton="outlined" type="button" (click)="clearFilters()">Clear filters</button>
+    </div>
+    @if (salaryFilterError(); as error) {
+      <p class="col-12 range-error mb-0" id="salary-filter-error" role="status">{{ error }}</p>
+    }
+  </section>
+
+  <ng-template #actions let-employee>
+    <div class="d-flex justify-content-end gap-1">
+      <button matButton="outlined" class="row-action" type="button"
+              [class.icon-action]="compact()" [attr.aria-label]="'Edit ' + fullName(employee)"
+              (click)="showAction('edit', employee)">
+        <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+        @if (!compact()) { Edit }
+      </button>
+      <button matButton="outlined" class="row-action delete-action" type="button"
+              [class.icon-action]="compact()" [attr.aria-label]="'Delete ' + fullName(employee)"
+              (click)="showAction('delete', employee)">
+        <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
+        @if (!compact()) { Delete }
+      </button>
+    </div>
+  </ng-template>
+
+  <div class="results-frame overflow-hidden">
+    @if (compact()) {
+      <ul class="employee-records m-0 p-0">
+        @for (employee of pageRows(); track employee.username) {
+          <li class="employee-record p-3">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <a class="employee-name text-reset fw-semibold" [routerLink]="['/employee', employee.username]"
+                 [queryParams]="detailQuery()">{{ fullName(employee) }}</a>
+              <span class="employee-status" [class.status-active]="employee.status === 'Active'">
+                {{ employee.status }}
+              </span>
+            </div>
+            <div class="muted record-meta mt-1">
+              <span class="karyawan-mono">{{ employee.username }}</span>&nbsp;· {{ employee.group }}
+            </div>
+            <div class="d-flex justify-content-between align-items-center gap-2 mt-2">
+              <span class="karyawan-mono">{{ formatSalary(employee.basicSalary) }}</span>
+              <ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{ $implicit: employee }" />
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <table mat-table [dataSource]="pageRows()" [trackBy]="trackEmployee" class="employee-table"
+             aria-label="Employees" matSort #tableSort="matSort"
+             [matSortActive]="sort().active" [matSortDirection]="sort().direction"
+             [matSortDisableClear]="true" (matSortChange)="updateSort($event)">
+        <colgroup>
+          <col class="name-col"><col class="username-col"><col class="group-col">
+          <col class="status-col"><col class="salary-col"><col class="actions-col">
+        </colgroup>
+
+        @for (column of sortColumns; track column.id) {
+          <ng-container [matColumnDef]="column.id">
+            <th mat-header-cell *matHeaderCellDef scope="col" [class.text-end]="column.id === 'salary'"
+                [attr.aria-sort]="sort().active === column.id
+                  ? (sort().direction === 'asc' ? 'ascending' : 'descending') : null">
+              <button matButton class="sort-button" type="button"
+                      [class.active-sort]="sort().active === column.id"
+                      [attr.aria-label]="'Sort by ' + column.label"
+                      (click)="tableSort.sort({ id: column.id, start: 'asc', disableClear: true })">
+                <span class="d-inline-flex align-items-center gap-1">
+                  {{ column.label }}
+                  <mat-icon fontSet="material-symbols-outlined" class="sort-icon" aria-hidden="true">
+                    {{ sort().active !== column.id ? 'unfold_more'
+                      : sort().direction === 'asc' ? 'arrow_upward' : 'arrow_downward' }}
+                  </mat-icon>
+                </span>
+              </button>
+            </th>
+            <td mat-cell *matCellDef="let employee" [class.text-end]="column.id === 'salary'">
+              @switch (column.id) {
+                @case ('name') {
+                  <a class="employee-name text-reset fw-semibold d-block text-truncate" [routerLink]="['/employee', employee.username]"
+                     [queryParams]="detailQuery()" [title]="fullName(employee)">{{ fullName(employee) }}</a>
+                }
+                @case ('username') {
+                  <span class="d-block text-truncate karyawan-mono muted" [title]="employee.username">{{ employee.username }}</span>
+                }
+                @case ('group') {
+                  <span class="d-block text-truncate" [title]="employee.group">{{ employee.group }}</span>
+                }
+                @case ('status') {
+                  <span class="employee-status" [class.status-active]="employee.status === 'Active'">
+                    {{ employee.status }}
+                  </span>
+                }
+                @case ('salary') {
+                  <span class="karyawan-mono">{{ formatSalary(employee.basicSalary) }}</span>
+                }
+              }
+            </td>
+          </ng-container>
+        }
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef scope="col" class="text-end">Actions</th>
+          <td mat-cell *matCellDef="let employee">
+            <ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{ $implicit: employee }" />
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    }
+
+    @if (!pageRows().length) {
+      <div class="empty-results d-flex flex-column align-items-center justify-content-center gap-2 p-4">
+        <mat-icon fontSet="material-symbols-outlined">person_search</mat-icon>
+        <strong>No employees found</strong>
+        <span class="muted text-center">No records match the current filters.</span>
+        <button matButton="outlined" type="button" (click)="clearFilters()">Clear filters</button>
+      </div>
+    }
+
+    <div class="results-footer d-flex align-items-center justify-content-between gap-2 px-3 py-2 py-lg-1"
+         role="group" aria-label="Employee list pages">
+      <div class="d-flex align-items-center gap-2">
+        <label for="rows-per-page" class="muted d-none d-lg-inline">Rows per page</label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="page-size">
+          <select matNativeControl id="rows-per-page" class="karyawan-mono" #sizeControl aria-label="Rows per page"
+                  [value]="pageSize()" (change)="changePageSize(sizeControl.value)">
+            @for (size of pageSizes; track size) {
+              <option [value]="size" [selected]="pageSize() === size">{{ size }}</option>
+            }
+          </select>
+        </mat-form-field>
+        @if (compact()) {
+          <span class="page-range text-nowrap" aria-live="polite">{{ pageRange() }}</span>
+        }
+      </div>
+      @if (compact()) {
+        <div class="d-flex gap-1">
+          <button matButton="outlined" class="page-arrow" type="button" aria-label="Previous page"
+                  [disabled]="pageIndex() === 0" (click)="changePage(pageIndex() - 1)">
+            <mat-icon fontSet="material-symbols-outlined">chevron_left</mat-icon>
+          </button>
+          <button matButton="outlined" class="page-arrow" type="button" aria-label="Next page"
+                  [disabled]="pageEnd() >= results().length" (click)="changePage(pageIndex() + 1)">
+            <mat-icon fontSet="material-symbols-outlined">chevron_right</mat-icon>
+          </button>
+        </div>
+      } @else {
+        <mat-paginator [length]="results().length" [pageIndex]="pageIndex()"
+                       [pageSize]="pageSize()" [hidePageSize]="true"
+                       (page)="changePage($event.pageIndex)" aria-label="Employee list pages" />
+      }
+    </div>
+  </div>
+</main>

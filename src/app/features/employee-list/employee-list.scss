@@ -1,0 +1,137 @@
+@use '@angular/material' as mat;
+
+.muted { color: var(--mat-sys-on-surface-variant); }
+.range-error { color: var(--mat-sys-error); }
+
+.employee-name:not(:hover) { text-decoration: none; }
+
+.results-frame {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-lowest);
+}
+
+.filter-flexible { min-width: 0; }
+
+mat-form-field {
+  background: var(--mat-sys-surface-container-lowest);
+  border-radius: 6px;
+}
+
+.employee-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.name-col { width: 22%; }
+.username-col { width: 15%; }
+.group-col { width: 17%; }
+.status-col { width: 12%; }
+.salary-col { width: 18%; }
+.actions-col { width: 16%; }
+
+.employee-table th { background: var(--mat-sys-surface-container-low); }
+.employee-table th,
+.employee-table td { padding-inline: 16px; }
+
+.sort-button {
+  min-width: 0;
+  padding-inline: 0;
+
+  @include mat.button-overrides((
+    text-container-height: 32px,
+    text-with-icon-horizontal-padding: 0px,
+    text-label-text-size: 12px,
+    text-label-text-color: var(--mat-sys-on-surface),
+  ));
+}
+
+.sort-button .sort-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.active-sort .sort-icon { color: inherit; }
+
+.record-meta,
+.employee-record .employee-name { overflow-wrap: anywhere; }
+
+.employee-records { list-style: none; }
+
+.employee-record + .employee-record,
+.results-footer { border-top: 1px solid var(--rule); }
+
+.page-size {
+  width: 70px;
+
+  @include mat.form-field-overrides((
+    container-height: 32px,
+    container-vertical-padding: 4px,
+  ));
+}
+
+.page-range { font-variant-numeric: tabular-nums; }
+
+.page-arrow {
+  min-width: 32px;
+  padding: 0;
+  background: var(--mat-sys-surface-container-lowest);
+
+  @include mat.button-overrides((outlined-container-height: 32px));
+}
+
+.page-arrow mat-icon { margin: 0; }
+
+.row-action {
+  min-width: 0;
+
+  @include mat.button-overrides((
+    outlined-container-height: 28px,
+    outlined-container-shape: 4px,
+    outlined-horizontal-padding: 6px,
+    outlined-icon-spacing: 3px,
+    outlined-icon-offset: 0px,
+    outlined-label-text-size: 12px,
+  ));
+}
+
+.row-action mat-icon {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+}
+
+.delete-action {
+  @include mat.button-overrides((outlined-label-text-color: var(--mat-sys-error)));
+}
+
+.icon-action {
+  min-width: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+.icon-action mat-icon { margin: 0; }
+.empty-results { min-height: 140px; }
+
+@media (max-width: 991.98px) {
+  .karyawan-title { font-size: 20px; line-height: 28px; }
+
+  .add-employee {
+    @include mat.button-overrides((
+      filled-container-height: 34px,
+      filled-label-text-size: 13px,
+      filled-icon-spacing: 4px,
+    ));
+  }
+
+  .results-footer { background: var(--mat-sys-surface-container-low); }
+  .page-size { width: 58px; }
+}
+
+@media (min-width: 992px) {
+  .employee-table td:last-child { padding-inline: 8px; }
+}

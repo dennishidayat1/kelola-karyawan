@@ -1,0 +1,23 @@
+<header>
+  <mat-toolbar class="employee-toolbar px-0">
+    <div class="container-fluid employee-container px-3 px-lg-4
+                d-flex align-items-center justify-content-between gap-2">
+      <a class="karyawan-brand d-inline-flex align-items-center gap-2" routerLink="/employees"
+         aria-label="Karyawan employee list">
+        <span class="brand-tile" aria-hidden="true">K</span>
+        <span>Karyawan</span>
+      </a>
+      <div class="d-flex align-items-center gap-3">
+        <small class="account d-none d-md-inline">admin</small>
+        <a matButton="outlined" class="sign-out d-none d-md-inline-flex" routerLink="/login">
+          <mat-icon fontSet="material-symbols-outlined">logout</mat-icon>
+          Sign out
+        </a>
+        <a matButton="outlined" class="sign-out icon-action d-md-none p-0"
+           routerLink="/login" aria-label="Sign out">
+          <mat-icon class="m-0" fontSet="material-symbols-outlined">logout</mat-icon>
+        </a>
+      </div>
+    </div>
+  </mat-toolbar>
+</header>

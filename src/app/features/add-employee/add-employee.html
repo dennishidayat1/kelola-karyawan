@@ -1,0 +1,121 @@
+<app-employee-header class="sticky-top" />
+
+<main class="container-fluid employee-container px-3 px-lg-4 py-3 py-lg-4">
+  <div class="employee-panel mx-auto">
+    <h1 class="karyawan-title mt-0 mb-3">Add Employee</h1>
+
+    <mat-card appearance="outlined">
+      <form [formRoot]="employeeForm">
+        <section class="form-section px-3 px-md-4 py-3" aria-labelledby="employee-information">
+          <h2 class="karyawan-section-title mt-0 mb-3" id="employee-information">Employee information</h2>
+          <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="karyawan-field-label" for="add-username">Username</label>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+              <input matInput id="add-username" type="text" class="karyawan-mono" autocomplete="off" [formField]="employeeForm.username" />
+              <mat-error>{{ employeeForm.username().errors()[0]?.message }}</mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="karyawan-field-label" for="add-email">Email</label>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+              <input matInput id="add-email" type="email" [formField]="employeeForm.email" />
+              <mat-error>{{ employeeForm.email().errors()[0]?.message }}</mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="karyawan-field-label" for="add-firstName">First name</label>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+              <input matInput id="add-firstName" type="text" [formField]="employeeForm.firstName" />
+              <mat-error>{{ employeeForm.firstName().errors()[0]?.message }}</mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="karyawan-field-label" for="add-lastName">Last name</label>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+              <input matInput id="add-lastName" type="text" [formField]="employeeForm.lastName" />
+              <mat-error>{{ employeeForm.lastName().errors()[0]?.message }}</mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="karyawan-field-label" for="add-birthDate">Birth date</label>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+              <input matInput id="add-birthDate" [matDatepicker]="birthPicker" readonly
+                     [max]="latestBirthDate" [formField]="employeeForm.birthDate" (click)="birthPicker.open()" />
+              <mat-datepicker-toggle matIconSuffix [for]="birthPicker" />
+              <mat-datepicker #birthPicker startView="multi-year" />
+              <mat-error>{{ employeeForm.birthDate().errors()[0]?.message }}</mat-error>
+            </mat-form-field>
+          </div>
+          </div>
+        </section>
+
+        <section class="form-section px-3 px-md-4 py-3" aria-labelledby="employment-heading">
+          <h2 class="karyawan-section-title mt-0 mb-3" id="employment-heading">Employment</h2>
+          <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="karyawan-field-label" for="add-basicSalary">Basic salary (Rp)</label>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+              <input matInput id="add-basicSalary" type="text" class="karyawan-mono"
+                     inputmode="decimal" [formField]="employeeForm.basicSalary" />
+              <mat-error>{{ employeeForm.basicSalary().errors()[0]?.message }}</mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="karyawan-field-label" for="add-status">Status</label>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+              <select matNativeControl id="add-status" [formField]="employeeForm.status">
+                <option value="">Select status</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+              <mat-error>{{ employeeForm.status().errors()[0]?.message }}</mat-error>
+            </mat-form-field>
+          </div>
+            <div class="col-12">
+              <label class="karyawan-field-label" for="group-search">Search groups</label>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+                <mat-icon matPrefix class="mx-2" fontSet="material-symbols-outlined">search</mat-icon>
+                <input matInput type="search" id="group-search" #searchInput placeholder="Search by group name…"
+                       [value]="groupSearch()" (input)="groupSearch.set(searchInput.value)" />
+              </mat-form-field>
+              <label class="karyawan-field-label mt-2" for="add-group">Group</label>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+                <select matNativeControl id="add-group" [formField]="employeeForm.group">
+                  <option value="">Select a group</option>
+                  @for (group of groupOptions(); track group) {
+                    <option [value]="group" [hidden]="!matchingGroups().includes(group)">{{ group }}</option>
+                  }
+                </select>
+                <mat-error>{{ employeeForm.group().errors()[0]?.message }}</mat-error>
+              </mat-form-field>
+              @if (!matchingGroups().length) {
+                <p class="status-message mb-0 mt-1" role="status">No matching groups.</p>
+              }
+            </div>
+          <div class="col-12 col-md-6">
+            <label class="karyawan-field-label" for="add-description">Description</label>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+              <input matInput id="add-description" [matDatepicker]="descriptionPicker" readonly
+                     [formField]="employeeForm.description" (click)="descriptionPicker.open()" />
+              <mat-datepicker-toggle matIconSuffix [for]="descriptionPicker" />
+              <mat-datepicker #descriptionPicker startView="multi-year" />
+              <mat-error>{{ employeeForm.description().errors()[0]?.message }}</mat-error>
+            </mat-form-field>
+          </div>
+          </div>
+        </section>
+
+        @if (saveError()) {
+          <p class="status-message mx-3 mx-md-4" role="alert">{{ saveError() }}</p>
+        }
+
+        <footer class="form-section d-flex justify-content-end gap-2 px-3 px-md-4 py-2">
+          <a matButton="outlined" routerLink="/employees">Cancel</a>
+          <button matButton="filled" class="karyawan-primary" type="submit"
+                  [disabled]="employeeForm().submitting()">Save</button>
+        </footer>
+      </form>
+    </mat-card>
+  </div>
+</main>

@@ -1,0 +1,49 @@
+﻿@use '@angular/material' as mat;
+
+.login-page {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  background-color: #18181b;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 4.5%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 4.5%) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.login-card {
+  max-width: 448px;
+  border-top: 4px solid var(--lime);
+
+  @include mat.card-overrides((outlined-container-shape: 8px));
+  @include mat.form-field-overrides((
+    container-height: 38px,
+    container-vertical-padding: 8px,
+  ));
+}
+
+.brand-tile { width: 32px; height: 32px; }
+.karyawan-brand { font: 700 15px / 18px 'Red Hat Display', sans-serif; }
+.login-brand-caption { font: var(--mat-sys-label-medium); color: var(--mat-sys-on-surface-variant); }
+.login-panel { border-top: 1px solid var(--rule); }
+.login-panel .karyawan-field-label { color: var(--mat-sys-on-surface); }
+
+.password-toggle {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+
+  @include mat.icon-button-overrides((icon-size: 18px, state-layer-size: 36px));
+}
+
+.login-error {
+  border: 1px solid #ff897d;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+  font: var(--mat-sys-body-small);
+}
+
+.login-error mat-icon { width: 18px; height: 18px; font-size: 18px; }
+
+@media (min-width: 768px) {
+  .login-page { background-size: 48px 48px; }
+}
